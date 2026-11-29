@@ -41,6 +41,22 @@
         </div>
     </header>
 
+    <!-- VISUALIZAR PERFIL DO USUÁRIO -->
+    <div class="user-profile-modal" id="userProfileModal">
+        <button class="close-user-profile" id="closeUserProfile">&times;</button>
+        <div class="user-profile-header">
+            <img id="profileModalAvatar" src="https://via.placeholder.com/80" alt="Avatar">
+            <h2 id="profileModalUsername">@usuario</h2>
+        </div>
+        <p class="user-profile-bio" id="profileModalBio">Sem bio ainda.</p>
+    </div>
+
+    <!-- VISUALIZAR FOTO DE PERFIL EM TELA CHEIA -->
+    <div class="avatar-lightbox" id="avatarLightbox">
+        <button class="close-avatar-lightbox" id="closeAvatarLightbox">&times;</button>
+        <img id="avatarLightboxImg" src="" alt="Foto de perfil ampliada">
+    </div>
+
     <!-- CRIAR POST -->
     <div class="upload-modal" id="uploadModal">
         <button class="close-upload" id="closeUpload">✕</button>
@@ -166,9 +182,11 @@
 
             <div id="panel-conta" class="config-panel">
                 <h2>Gerenciar Conta</h2>
+                
                 <div id="accountDetails" style="margin-top: 15px; display: flex; flex-direction: column; gap: 12px;">
                     <p>Você não está conectado.</p>
                 </div>
+                
             </div>
 
             <div id="panel-notificacoes" class="config-panel">
