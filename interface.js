@@ -462,6 +462,8 @@ function configurarEventosPost(wrapper, post) {
     const overlay = document.querySelector('.black-overlay');
     const btnLike = wrapper.querySelector('.btn-like');
     const likeCountSpan = wrapper.querySelector('.like-count');
+    const postContent = wrapper.querySelector('.post-content');
+    const doubleTapIcon = wrapper.querySelector('.double-tap-icon');
     const btnComment = wrapper.querySelector('.btn-comment');
     const commentCountSpan = wrapper.querySelector('.comment-count');
     const chatPanel = wrapper.querySelector('.chat-panel');
@@ -470,41 +472,72 @@ function configurarEventosPost(wrapper, post) {
     const chatInput = wrapper.querySelector('.chat-form input');
     const chatMessages = wrapper.querySelector('.chat-messages');
 
-    const avatarEl = wrapper.querySelector('.post-header .avatar');
     const usernameEl = wrapper.querySelector('.username');
+    if (usernameEl && post.profiles) {
+        usernameEl.style.cursor = 'pointer';
+        usernameEl.addEventListener('click', () => abrirPerfilUsuario(post.profiles));
+    }
 
-    if (post.profiles) {
-        [avatarEl, usernameEl].forEach(el => {
-            if (el) {
-                el.style.cursor = 'pointer';
-                el.addEventListener('click', () => abrirPerfilUsuario(post.profiles));
+    async function alternarLike(mostrarPopup = false) {
+        if (!usuarioAtual) {
+            document.getElementById('btnAuthAction')?.click();
+            return;
+        }
+        if (!btnLike || !likeCountSpan) return;
+
+        const jaCurtiu = btnLike.classList.contains('liked');
+        const contagem = parseInt(likeCountSpan.textContent, 10) || 0;
+
+        if (jaCurtiu) {
+            btnLike.classList.remove('liked');
+            likeCountSpan.textContent = Math.max(contagem - 1, 0);
+
+            const { error } = await supabase
+                .from('post_likes')
+                .delete()
+                .match({ user_id: usuarioAtual.id, post_id: post.id });
+
+            if (error) {
+                btnLike.classList.add('liked');
+                likeCountSpan.textContent = contagem;
             }
-        });
+        } else {
+            if (mostrarPopup && doubleTapIcon) {
+                doubleTapIcon.classList.remove('animate');
+                void doubleTapIcon.offsetWidth;
+                doubleTapIcon.classList.add('animate');
+            }
+
+            btnLike.classList.add('liked');
+            likeCountSpan.textContent = contagem + 1;
+
+            const { error } = await supabase
+                .from('post_likes')
+                .insert({ user_id: usuarioAtual.id, post_id: post.id });
+
+            if (error) {
+                btnLike.classList.remove('liked');
+                likeCountSpan.textContent = contagem;
+            }
+        }
     }
 
     if (btnLike) {
-        btnLike.addEventListener('click', async () => {
-            if (!usuarioAtual) {
-                document.getElementById('btnAuthAction')?.click();
-                return;
-            }
+        btnLike.addEventListener('click', () => alternarLike(false));
+    }
 
-            const jaCurtiu = btnLike.classList.contains('liked');
-            let contagem = parseInt(likeCountSpan.textContent, 10) || 0;
+    if (postContent) {
+        postContent.addEventListener('dblclick', () => alternarLike(true));
 
-            if (jaCurtiu) {
-                btnLike.classList.remove('liked');
-                likeCountSpan.textContent = Math.max(contagem - 1, 0);
-                await supabase
-                    .from('post_likes')
-                    .delete()
-                    .match({ user_id: usuarioAtual.id, post_id: post.id });
+        let ultimoToque = 0;
+        postContent.addEventListener('touchend', (e) => {
+            const agora = Date.now();
+            if (agora - ultimoToque > 0 && agora - ultimoToque < 300) {
+                e.preventDefault();
+                ultimoToque = 0;
+                alternarLike(true);
             } else {
-                btnLike.classList.add('liked');
-                likeCountSpan.textContent = contagem + 1;
-                await supabase
-                    .from('post_likes')
-                    .insert({ user_id: usuarioAtual.id, post_id: post.id });
+                ultimoToque = agora;
             }
         });
     }
@@ -655,6 +688,7 @@ export async function carregarFeed(groupId = null) {
                 </header>
                 <div class="post-content">
                     <img src="${post.image_url}" alt="Conteúdo do post" class="post-image">
+                    <img src="./img/feet.png" alt="" class="double-tap-icon">
                 </div>
                 <footer class="post-actions">
                     <button class="action-btn btn-like ${jaCurtiu ? 'liked' : ''}">

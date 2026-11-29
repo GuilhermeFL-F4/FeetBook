@@ -19,7 +19,7 @@ body.FeetChan {
 
 html, body {
     max-width: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 .hamburger-menu, .close-menu, .menu-overlay, .black-overlay{
@@ -1058,35 +1058,49 @@ body.FeetFunny .btn-edit-group {
    RESPONSIVIDADE (TELEMÓVEIS)
    ========================================= */
 @media (max-width: 768px) {
-    /* Navbar numa única linha sem empilhar botões */
+    /* Empurra o conteúdo para baixo da barra fixa */
+    body {
+        padding-top: 56px;
+    }
+
+    /* Trava a navbar no topo mesmo ao descer o feed */
+    .navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        z-index: 100;
+    }
+
     .hamburger-menu {
         display: block;
         background: none;
         border: none;
         font-size: 1.4em;
         cursor: pointer;
-        margin-right: 6px;
+        margin-right: 4px;
         color: #d4d0d0;
         flex-shrink: 0;
     }
 
     .navbar-container {
         justify-content: space-between;
-        padding: 10px 10px;
-        gap: 4px;
+        padding: 8px 8px;
+        gap: 6px;
     }
 
     .logo {
         display: flex;
         align-items: center;
-        gap: 6px;
-        font-size: 1.05em;
-        min-width: 0;
+        gap: 5px;
+        font-size: 0.95em;
+        flex-shrink: 0;
+        white-space: nowrap;
     }
 
     .logo .logo-icon {
-        width: 30px;
-        height: 30px;
+        width: 28px;
+        height: 28px;
     }
 
     .search-bar {
@@ -1104,27 +1118,29 @@ body.FeetFunny .btn-edit-group {
     }
 
     .mobile-search-icon .ui-icon {
-        width: 24px;
-        height: 24px;
+        width: 22px;
+        height: 22px;
     }
 
     .user-actions {
         display: flex;
         align-items: center;
         gap: 4px;
-        margin-left: 4px;
+        margin-left: 2px;
         flex-shrink: 0;
     }
 
     .user-actions button {
         margin-left: 0;
-        padding: 5px 7px;
-        font-size: 0.78em;
+        padding: 4px 6px;
+        font-size: 0.74em;
         white-space: nowrap;
+        border-width: 2px;
+        box-shadow: 2px 2px 0px #1b1b1b;
     }
 
     .btn-login {
-        max-width: 82px;
+        max-width: 74px;
         overflow: hidden;
         text-overflow: ellipsis;
     }
@@ -1699,4 +1715,55 @@ body.FeetFunny .avatar-lightbox img {
 
 .group-icon:hover {
     transform: scale(1.06);
+}
+
+/* =========================================
+   ANIMAÇÃO DE LIKE COM DOIS CLIQUES
+   ========================================= */
+.post-content {
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.double-tap-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0);
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.75));
+    z-index: 10;
+}
+
+.double-tap-icon.animate {
+    animation: feetPopup 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes feetPopup {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.2) rotate(-12deg);
+    }
+    25% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.18) rotate(6deg);
+    }
+    45% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.95) rotate(-3deg);
+    }
+    70% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1) rotate(0deg);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.25) rotate(0deg);
+    }
 }
