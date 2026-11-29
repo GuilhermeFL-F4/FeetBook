@@ -17,6 +17,10 @@ body.FeetChan {
     background-attachment: fixed; 
 }
 
+html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
 
 .hamburger-menu, .close-menu, .menu-overlay, .black-overlay{
     display: none;
@@ -863,35 +867,25 @@ body.FeetFunny .chat-form button {
     width: 100%;
     height: 160px;
     background-color: #8a0009;
+    overflow: hidden;
 }
 
 .group-banner img {
     width: 100%;
     height: 100%;
+    max-width: 100%;
     object-fit: cover;
+    object-position: center;
     display: block;
-}
-
-.btn-back-feed {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    padding: 6px 12px;
-    background-color: #ffffff;
-    color: #8a0009;
-    border: 3px solid #0a0001;
-    border-radius: 8px;
-    font-weight: bold;
-    cursor: pointer;
-    box-shadow: 2px 2px 0px #1b1b1b;
 }
 
 .group-info {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-end;
-    gap: 15px;
-    padding: 0 20px 20px 20px;
-    margin-top: -40px; /* Faz o ícone sobrepor a borda do banner */
+    gap: 12px 15px;
+    padding: 0 16px 16px 16px;
+    margin-top: -40px;
     position: relative;
     z-index: 2;
 }
@@ -908,7 +902,24 @@ body.FeetFunny .chat-form button {
 
 .group-details {
     padding-top: 44px;
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
 }
+.btn-back-feed {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 6px 12px;
+    background-color: #ffffff;
+    color: #8a0009;
+    border: 3px solid #0a0001;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 2px 2px 0px #1b1b1b;
+}
+
 
 .group-details h2 {
     font-size: 1.4em;
@@ -1012,13 +1023,7 @@ body.FeetFunny .input-group textarea {
     border-color: #faed35;
 }
 
-@media (max-width: 768px) {
-    .user-actions button {
-        margin-left: 4px;
-        padding: 6px 10px;
-        font-size: 0.85em;
-    }
-}
+
 
 /* =========================================
    BOTÃO EDITAR GRUPO NO CABEÇALHO
@@ -1056,57 +1061,97 @@ body.FeetFunny .btn-edit-group {
     border-color: #faed35;
 }
 
-@media (max-width: 600px) {
-    .group-header-actions {
-        width: 100%;
-        justify-content: flex-end;
-    }
-} 
-
 /* =========================================
    RESPONSIVIDADE (CELULARES)
    ========================================= */
+/* =========================================
+   RESPONSIVIDADE (TELEMÓVEIS)
+   ========================================= */
 @media (max-width: 768px) {
-    /* Ajustes da Navbar */
+    /* Navbar numa única linha sem empilhar botões */
     .hamburger-menu {
         display: block;
         background: none;
         border: none;
-        font-size: 1.5em;
+        font-size: 1.4em;
         cursor: pointer;
-        margin-right: 15px;
+        margin-right: 6px;
         color: #d4d0d0;
+        flex-shrink: 0;
     }
 
     .navbar-container {
-        justify-content: flex-start;
+        justify-content: space-between;
+        padding: 10px 10px;
+        gap: 4px;
+    }
+
+    .logo {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 1.05em;
+        min-width: 0;
+    }
+
+    .logo .logo-icon {
+        width: 30px;
+        height: 30px;
     }
 
     .search-bar {
-        display: none; 
+        display: none;
     }
 
     .mobile-search-icon {
-        display: block; 
+        display: flex;
+        align-items: center;
         background: none;
         border: none;
-        font-size: 1.2em;
         cursor: pointer;
-        margin-left:  auto; 
-        color: #070707;
+        margin-left: auto;
+        flex-shrink: 0;
+    }
+
+    .mobile-search-icon .ui-icon {
+        width: 24px;
+        height: 24px;
     }
 
     .user-actions {
-     
-        margin-left: auto; 
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-left: 4px;
+        flex-shrink: 0;
     }
 
-  
-    .layout-container {
-        grid-template-columns: 1fr;
+    .user-actions button {
+        margin-left: 0;
+        padding: 5px 7px;
+        font-size: 0.78em;
+        white-space: nowrap;
     }
-    
-   
+
+    .btn-login {
+        max-width: 82px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Impede o grid de ultrapassar a largura do ecrã */
+    .layout-container {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 0 12px;
+        margin: 14px auto;
+    }
+
+    .feed {
+        min-width: 0;
+        width: 100%;
+    }
+
+    /* Gaveta lateral (Sidebar no Mobile) */
     .sidebar {
         position: fixed;
         top: 0;
@@ -1157,19 +1202,47 @@ body.FeetFunny .btn-edit-group {
         visibility: visible;
     }
 
+    /* Banner e botões do grupo sempre visíveis */
+    .group-banner {
+        height: 115px;
+    }
 
+    .group-icon {
+        width: 64px;
+        height: 64px;
+    }
+
+    .group-info {
+        margin-top: -32px;
+        padding: 0 14px 14px 14px;
+    }
+
+    .group-details {
+        padding-top: 36px;
+        min-width: calc(100% - 80px);
+    }
+
+    .group-header-actions {
+        width: 100%;
+        margin-left: 0;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        padding-top: 4px;
+    }
+
+    /* Chat ocupando 100% da largura sem faixa lateral */
     .post-wrapper.chat-open {
         top: 0;
         left: 0;
+        right: 0;
+        bottom: 0;
         transform: none;
-        width: 100vw;
-        height: 100vh;
-        height: 100dvh; 
-        max-width: none;
+        width: 100%;
+        height: 100dvh;
+        max-width: 100%;
         max-height: none;
-        
         grid-template-columns: 1fr;
-        grid-template-rows: 50% 50%; 
+        grid-template-rows: 50% 50%;
         gap: 0;
     }
 
@@ -1181,7 +1254,6 @@ body.FeetFunny .btn-edit-group {
         box-shadow: none;
     }
 
-   
     .post-wrapper.chat-open .post-header {
         padding: 8px 12px;
     }
@@ -1203,66 +1275,12 @@ body.FeetFunny .btn-edit-group {
         box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.5);
     }
 
-   
-    body.mobile-chat-open {
-        padding-bottom: 52vh;
+    .action-btn .ui-icon {
+        width: 24px;
+        height: 24px;
     }
 
-    .group-banner {
-        height: 120px;
-    }
-
-    .group-icon {
-        width: 64px;
-        height: 64px;
-    }
-
-    .group-info {
-        margin-top: -32px;
-    }
-
-    .group-details {
-        padding-top: 36px;
-    }
-
-    /* =========================================
-   ÍCONES PERSONALIZADOS (PASTA IMG)
-   ========================================= */
-.logo {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.logo-icon {
-    width: 30px;
-    height: 30px;
-    object-fit: contain;
-}
-
-.ui-icon {
-    width: 22px;
-    height: 22px;
-    object-fit: contain;
-    flex-shrink: 0;
-}
-
-.action-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}
-
-#button-config {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-   
-    /* =========================================
-       TELA DE CONFIGURAÇÕES RESPONSIVA (MOBILE)
-       ========================================= */
+    /* Configurações responsivas */
     .config-options.active {
         display: flex;
         flex-direction: column;
@@ -1273,14 +1291,12 @@ body.FeetFunny .btn-edit-group {
         overflow: hidden;
     }
 
-    /* Troca a linha lateral por uma linha horizontal abaixo das abas */
     .config-sidebar {
         border-right: none;
         border-bottom: 1px solid #ddd;
-        padding: 28px 4px 12px 4px; /* Espaço no topo para o botão X não cobrir as abas */
+        padding: 28px 4px 12px 4px;
     }
 
-    /* Coloca as opções do menu lado a lado no topo */
     .config-sidebar ul {
         display: flex;
         gap: 8px;
@@ -1294,7 +1310,6 @@ body.FeetFunny .btn-edit-group {
         font-size: 0.9em;
     }
 
-    /* Permite rolar apenas o conteúdo interno se houver muitas opções */
     .config-content {
         flex: 1;
         padding: 15px 4px;
@@ -1432,6 +1447,20 @@ body.FeetFunny .trending-list li.group-item:hover,
 body.FeetFunny .trending-list li.group-item.active {
     background-color: #262626;
     color: #faed35;
+}
+
+.post-caption {
+    padding: 12px 15px;
+    font-size: 0.95em;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.post-wrapper.chat-open .post-caption {
+    padding: 8px 12px;
+    max-height: 80px;
+    overflow-y: auto;
 }
 
 /* =========================================

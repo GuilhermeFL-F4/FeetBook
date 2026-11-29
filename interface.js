@@ -11,6 +11,13 @@ let canalRealtimeAtual = null;
 // =========================================
 // UTILITÁRIOS DE DATA E MODAL
 // =========================================
+
+function escaparHtml(texto) {
+    const div = document.createElement('div');
+    div.textContent = texto;
+    return div.innerHTML;
+}
+
 function formatarTempo(dataIso) {
     const segundos = Math.floor((new Date() - new Date(dataIso)) / 1000);
     if (segundos < 60) return 'agora mesmo';
@@ -375,6 +382,7 @@ function configurarEventosPost(wrapper, post) {
     const btnLike = wrapper.querySelector('.btn-like');
     const likeCountSpan = wrapper.querySelector('.like-count');
     const btnComment = wrapper.querySelector('.btn-comment');
+    const commentCountSpan = wrapper.querySelector('.comment-count');
     const chatPanel = wrapper.querySelector('.chat-panel');
     const closeChat = wrapper.querySelector('.close-chat');
     const chatForm = wrapper.querySelector('.chat-form');
@@ -429,9 +437,10 @@ function configurarEventosPost(wrapper, post) {
             (comentarios || []).forEach(c => {
                 const div = document.createElement('div');
                 div.classList.add('chat-msg');
-                div.innerHTML = `<strong>@${c.profiles?.username || 'Usuário'}:</strong> ${c.content}`;
+                div.innerHTML = `<strong>@${c.profiles?.username || 'Usuário'}:</strong> ${escaparHtml(c.content)}`;
                 chatMessages.appendChild(div);
             });
+            if (commentCountSpan) commentCountSpan.textContent = (comentarios || []).length;
             chatMessages.scrollTop = chatMessages.scrollHeight;
 
             canalRealtimeAtual = supabase
@@ -448,9 +457,14 @@ function configurarEventosPost(wrapper, post) {
 
                         const div = document.createElement('div');
                         div.classList.add('chat-msg');
-                        div.innerHTML = `<strong>@${autor?.username || 'Usuário'}:</strong> ${payload.new.content}`;
+                        div.innerHTML = `<strong>@${autor?.username || 'Usuário'}:</strong> ${escaparHtml(payload.new.content)}`;
                         chatMessages.appendChild(div);
                         chatMessages.scrollTop = chatMessages.scrollHeight;
+
+                        if (commentCountSpan) {
+                            const atual = parseInt(commentCountSpan.textContent, 10) || 0;
+                            commentCountSpan.textContent = atual + 1;
+                        }
                     }
                 )
                 .subscribe();
@@ -551,14 +565,15 @@ export async function carregarFeed(groupId = null) {
                 </div>
                 <footer class="post-actions">
                     <button class="action-btn btn-like ${jaCurtiu ? 'liked' : ''}">
-                        <img src="./img/FeetIcon.jpg" alt="" class="ui-icon">
+                        <img src="./img/feet.png" alt="" class="ui-icon">
                         <span class="like-count">${post.likes_count}</span>
                     </button>
                     <button class="action-btn btn-comment">
                         <img src="./img/chat.png" alt="" class="ui-icon">
-                        <span>Comentar</span>
+                        <span class="comment-count">${post.comments_count || 0}</span>
                     </button>
                 </footer>
+                ${post.caption ? `<p class="post-caption">${escaparHtml(post.caption)}</p>` : ''}
             </article>
 
             <aside class="chat-panel">
@@ -597,12 +612,14 @@ export function TelaUpload() {
     const uploadModal = document.getElementById('uploadModal');
     const closeUpload = document.getElementById('closeUpload');
     const overlay = document.querySelector('.black-overlay');
+    
 
     const uploadForm = document.getElementById('uploadForm');
     const postImageInput = document.getElementById('postImageInput');
     const imagePreview = document.getElementById('imagePreview');
     const dropzoneText = document.getElementById('dropzoneText');
     const postGroup = document.getElementById('postGroup');
+    const postCaptionInput = document.getElementById('postCaptionInput');
     const uploadFeedback = document.getElementById('uploadFeedback');
     const uploadSubmitBtn = document.getElementById('uploadSubmitBtn');
 
@@ -682,10 +699,13 @@ export function TelaUpload() {
 
             const { data: urlData } = supabase.storage.from('posts').getPublicUrl(caminhoArquivo);
 
+            const legenda = postCaptionInput ? postCaptionInput.value.trim() : '';
+
             const { error: insertError } = await supabase.from('posts').insert({
                 user_id: usuarioAtual.id,
                 group_id: groupId,
-                image_url: urlData.publicUrl
+                image_url: urlData.publicUrl,
+                caption: legenda || null
             });
 
             uploadSubmitBtn.disabled = false;
