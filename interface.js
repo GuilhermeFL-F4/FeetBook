@@ -39,13 +39,62 @@ function fecharTodosModais() {
     document.querySelectorAll('.post-wrapper').forEach(w => w.classList.remove('chat-open'));
     document.body.classList.remove('no-scroll');
 
-    ['configOptions', 'authModal', 'uploadModal', 'createGroupModal'].forEach(id => {
+    ['configOptions', 'authModal', 'uploadModal', 'createGroupModal', 'userProfileModal', 'avatarLightbox'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.remove('active');
     });
 
     const overlay = document.querySelector('.black-overlay');
     if (overlay) overlay.classList.remove('active');
+}
+
+function abrirPerfilUsuario(perfil) {
+    const modal = document.getElementById('userProfileModal');
+    const overlay = document.querySelector('.black-overlay');
+    if (!modal || !perfil) return;
+
+    document.getElementById('profileModalAvatar').src = perfil.avatar_url || 'https://via.placeholder.com/80';
+    document.getElementById('profileModalUsername').textContent = `@${perfil.username || 'Usuário'}`;
+    document.getElementById('profileModalBio').textContent = perfil.bio?.trim()
+        ? perfil.bio
+        : 'Este usuário ainda não escreveu uma bio.';
+
+    modal.classList.add('active');
+    if (overlay) overlay.classList.add('active');
+}
+
+document.getElementById('closeUserProfile')?.addEventListener('click', fecharTodosModais);
+
+const avatarLightbox = document.getElementById('avatarLightbox');
+const avatarLightboxImg = document.getElementById('avatarLightboxImg');
+const closeAvatarLightbox = document.getElementById('closeAvatarLightbox');
+
+function abrirImagemAmpliada(src, alt = 'Imagem ampliada') {
+    if (!src || !avatarLightbox || !avatarLightboxImg) return;
+    avatarLightboxImg.src = src;
+    avatarLightboxImg.alt = alt;
+    avatarLightbox.classList.add('active');
+}
+
+function fecharLightboxAvatar() {
+    avatarLightbox?.classList.remove('active');
+}
+
+['profileModalAvatar', 'groupBannerImg', 'groupIconImg'].forEach(id => {
+    const imgEl = document.getElementById(id);
+    if (imgEl) {
+        imgEl.addEventListener('click', () => abrirImagemAmpliada(imgEl.src, imgEl.alt));
+    }
+});
+
+if (closeAvatarLightbox) {
+    closeAvatarLightbox.addEventListener('click', fecharLightboxAvatar);
+}
+
+if (avatarLightbox) {
+    avatarLightbox.addEventListener('click', (e) => {
+        if (e.target === avatarLightbox) fecharLightboxAvatar();
+    });
 }
 
 // =========================================
@@ -239,12 +288,44 @@ async function atualizarEstadoUsuario(session) {
                         <p style="font-size:0.85em; opacity:0.8;">${usuarioAtual.email}</p>
                     </div>
                 </div>
+                <div class="input-group" style="margin-top:12px;">
+                    <label for="userBioInput">Bio</label>
+                    <textarea id="userBioInput" rows="3" maxlength="160" placeholder="Escreva algo sobre você...">${escaparHtml(profile.bio || '')}</textarea>
+                </div>
+                <p class="auth-feedback" id="bioFeedback"></p>
+                <button type="button" id="saveBioBtn" class="auth-submit" style="width:100%; margin-top:4px;">Salvar Bio</button>
                 <label class="upload-dropzone" style="min-height:60px; padding:10px; margin-top:10px;">
                     📷 Alterar foto de perfil
                     <input type="file" id="avatarUploadInput" accept="image/*" style="display:none;">
                 </label>
-                <button type="button" id="btnLogout" class="auth-submit" style="margin-top:10px;">Sair da Conta</button>
+                <button type="button" id="btnLogout" class="auth-submit" style="margin-top:10px; width:100%;">Sair da Conta</button>
             `;
+
+            document.getElementById('saveBioBtn')?.addEventListener('click', async () => {
+                const bioInput = document.getElementById('userBioInput');
+                const bioFeedback = document.getElementById('bioFeedback');
+                const saveBtn = document.getElementById('saveBioBtn');
+                const novaBio = bioInput.value.trim();
+
+                saveBtn.disabled = true;
+                bioFeedback.textContent = 'Salvando...';
+
+                const { error } = await supabase
+                    .from('profiles')
+                    .update({ bio: novaBio || null })
+                    .eq('id', usuarioAtual.id);
+
+                saveBtn.disabled = false;
+
+                if (error) {
+                    bioFeedback.textContent = 'Erro ao salvar bio: ' + error.message;
+                    return;
+                }
+
+                if (perfilAtual) perfilAtual.bio = novaBio || null;
+                bioFeedback.textContent = 'Bio atualizada!';
+                setTimeout(() => { bioFeedback.textContent = ''; }, 2500);
+            });
 
             document.getElementById('btnLogout')?.addEventListener('click', async () => {
                 await supabase.auth.signOut();
@@ -389,6 +470,18 @@ function configurarEventosPost(wrapper, post) {
     const chatInput = wrapper.querySelector('.chat-form input');
     const chatMessages = wrapper.querySelector('.chat-messages');
 
+    const avatarEl = wrapper.querySelector('.post-header .avatar');
+    const usernameEl = wrapper.querySelector('.username');
+
+    if (post.profiles) {
+        [avatarEl, usernameEl].forEach(el => {
+            if (el) {
+                el.style.cursor = 'pointer';
+                el.addEventListener('click', () => abrirPerfilUsuario(post.profiles));
+            }
+        });
+    }
+
     if (btnLike) {
         btnLike.addEventListener('click', async () => {
             if (!usuarioAtual) {
@@ -507,13 +600,13 @@ export async function carregarFeed(groupId = null) {
     if (groupId) {
         query = supabase
             .from('posts')
-            .select('*, profiles!user_id(username, avatar_url), groups(name)')
+            .select('*, profiles!user_id(username, avatar_url,bio), groups(name)')
             .eq('group_id', groupId)
             .order('created_at', { ascending: false });
     } else {
         query = supabase
             .rpc('get_random_posts', { limite: 25 })
-            .select('*, profiles!user_id(username, avatar_url), groups(name)');
+            .select('*, profiles!user_id(username, avatar_url,bio), groups(name)');
     }
 
     const { data: posts, error } = await query;
